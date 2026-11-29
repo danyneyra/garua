@@ -11,9 +11,9 @@ y documentar cómo se obtuvieron o analizaron los datos del estudio.
 
 ## Referencia del software
 
-Para la versión 0.31.0, utiliza esta referencia:
+Para la versión 0.32.0, utiliza esta referencia:
 
-> Neyra, D. D. (2026). *Garúa: herramienta para consultar y analizar datos hidrometeorológicos del SENAMHI Perú* (versión 0.31.0) \[Software\]. https://github.com/danyneyra/garua
+> Neyra, D. D. (2026). *Garúa: herramienta para consultar y analizar datos hidrometeorológicos del SENAMHI Perú* (versión 0.32.0) \[Software\]. https://github.com/danyneyra/garua
 
 ### BibTeX
 
@@ -21,9 +21,9 @@ Para la versión 0.31.0, utiliza esta referencia:
 @software{neyra_garua_2026,
   author  = {Neyra, Dany Daniel},
   title   = {Garúa: herramienta para consultar y analizar datos hidrometeorológicos del SENAMHI Perú},
-  version = {0.31.0},
+  version = {0.32.0},
   year    = {2026},
-  month   = oct,
+  month   = nov,
   url     = {https://github.com/danyneyra/garua}
 }
 ```
