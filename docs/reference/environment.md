@@ -38,8 +38,8 @@ Estas variables cambian la URL y el endpoint que Garúa consulta en el portal de
 
 | Variable | Valor por defecto | Descripción |
 | --- | --- | --- |
-| `GARUA_BASE_URL` | `https://www.senamhi.gob.pe/mapas/mapa-estaciones-2/map_red_graf.php` | URL base del mapa de estaciones de SENAMHI. |
-| `GARUA_DATA_ENDPOINT` | `__dt_est_tp_0s3n` | Endpoint usado para consultar datos desde el portal. |
+| `GARUA_BASE_URL` | `https://www.senamhi.gob.pe/mapas/mapa-estaciones-ms/map_red_graf.php` | URL base del nuevo mapa de estaciones de SENAMHI. |
+| `GARUA_DATA_ENDPOINT` | `datos.php` | Endpoint de datos correspondiente al nuevo portal. Cambiar junto con `GARUA_BASE_URL` si se personaliza la fuente. |
 
 ## Años disponibles
 

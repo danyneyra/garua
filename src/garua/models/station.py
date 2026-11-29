@@ -43,8 +43,8 @@ class StationStatus(str, Enum):
 class StationCatalogTracking(BaseModel):
     """Evidence from a catalog snapshot and a separate availability query."""
 
-    catalog_status: Literal["listed", "absent", "unknown"] = Field(
-        "unknown", description="Presencia en el listado consultado; absent no confirma una baja oficial"
+    catalog_status: Literal["listed", "absent", "unknown", "historical", "deactivated"] = Field(
+        "unknown", description="listed: vigente; historical: solo histórico; deactivated: baja explícita; absent: ausencia pendiente de clasificar; unknown: sin verificar"
     )
     availability_status: Literal[
         "periods_announced", "no_periods_announced", "periods_unknown"

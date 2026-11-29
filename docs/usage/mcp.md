@@ -111,6 +111,10 @@ Las fichas, búsquedas, consultas de disponibilidad y recomendaciones exponen
 - `absent`: no figura en ese listado; no confirma una baja oficial y puede
   conservar periodos históricos. Se mantiene disponible para búsquedas.
 - `unknown`: no se ha evaluado su presencia en un listado.
+- `historical`: ausente del catálogo vigente, con periodos históricos anunciados;
+  no se considera una estación que reciba nueva información.
+- `deactivated`: SENAMHI respondió explícitamente que está desactivada y no
+  publica datos. Se conserva su identidad y el histórico de metadatos.
 - `periods_announced`: la ficha anuncia meses; no confirma observaciones ni
   continuidad hasta la fecha actual.
 - `no_periods_announced`: no se encontraron meses en un selector válido; no

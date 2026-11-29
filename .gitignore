@@ -31,6 +31,9 @@ exports/
 
 # Local SENAMHI snapshot (comparison input, not published data)
 /src/garua/data/stations.json
+/src/garua/data/s.json
+/src/garua/data/departamentos.json
+/src/garua/data/ubigeos.json
 
 
 # Logs

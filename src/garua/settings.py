@@ -40,7 +40,7 @@ def _env_path(name: str, default: Path) -> Path:
 
 # Metadata del proyecto
 PROJECT_NAME = "Garua"
-VERSION = "0.31.0"
+VERSION = "0.32.0"
 
 
 # Recursos internos del paquete
@@ -51,9 +51,9 @@ STATIONS_FILE_PATH = str(STATIONS_FILE)
 # Endpoints SENAMHI
 BASE_URL = os.getenv(
     "GARUA_BASE_URL",
-    "https://www.senamhi.gob.pe/mapas/mapa-estaciones-2/map_red_graf.php",
+    "https://www.senamhi.gob.pe/mapas/mapa-estaciones-ms/map_red_graf.php",
 )
-DATA_ENDPOINT = os.getenv("GARUA_DATA_ENDPOINT", "__dt_est_tp_0s3n")
+DATA_ENDPOINT = os.getenv("GARUA_DATA_ENDPOINT", "datos.php")
 
 
 # Directorios de salida configurable

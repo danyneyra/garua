@@ -15,6 +15,119 @@ Esta página resume los cambios visibles para usuarios de Garúa. Las versiones
 publicadas también pueden consultarse en las
 [publicaciones de GitHub](https://github.com/danyneyra/garua/releases).
 
+## v0.32.0 - 2026-11-28
+
+### Descarga de datos
+
+- Descargas migradas al nuevo portal de estaciones de SENAMHI, sin respaldo
+  automático al portal anterior.
+
+### Catálogo de estaciones
+
+- Catálogo actualizado con **1.032 estaciones**: 978 presentes en el listado
+  vigente, 17 históricas y 37 desactivadas.
+- **7 estaciones agregadas** y metadatos corregidos en **2 estaciones**.
+- Disponibilidad ajustada a los periodos del nuevo portal: **257 fechas
+  ampliadas**, **247 rangos más cortos actualizados** y una fecha inicial
+  incorporada en PUERTO ALEGRÍA. Los periodos anunciados no garantizan
+  observaciones ni continuidad mensual.
+- **4 estaciones excluidas** del catálogo: SAN MIGUEL, CHUMBEMENIQUE,
+  CHAQUICOCHA y LPO PUCALLPA.
+- Las fichas históricas y desactivadas se conservan para identificar datos
+  antiguos. Sus estados no cambian todavía los filtros de búsqueda y descarga.
+
+??? info "Ver las 7 estaciones agregadas"
+
+    | Código | Estación | Primer mes anunciado |
+    | --- | --- | --- |
+    | `105134` | PIURA | 2021-01 |
+    | `106137` | CHICLAYO | 2025-04 |
+    | `106147` | REQUE | 2026-10 |
+    | `106148` | LAMBAYEQUE | 2026-10 |
+    | `115166` | ARAPA | Sin periodos anunciados |
+    | `221008` | CACAO | 2020-01 |
+    | `47E3903C` | CRUCERO ALTO | 2014-04 |
+
+??? info "Ver las 2 estaciones con metadatos actualizados"
+
+    | Código | Estación | Dato | Cambio |
+    | --- | --- | --- | --- |
+    | `103041` | EL SALTO | Modalidad de recepción | DIFERIDO → REAL |
+    | `115035` | ARAPA | Coordenadas | -15.1786, -70.109 → -15.17857, -70.10904 |
+
+??? info "Ver las 4 estaciones excluidas"
+
+    | Código | Estación |
+    | --- | --- |
+    | `105142` | SAN MIGUEL |
+    | `106146` | CHUMBEMENIQUE |
+    | `112283` | CHAQUICOCHA |
+    | `240504` | LPO PUCALLPA |
+
+??? info "Ver las 17 estaciones históricas"
+
+    | Código | Estación |
+    | --- | --- |
+    | `105112` | MIRAFLORES |
+    | `106138` | PUCHACA |
+    | `110145` | OYON |
+    | `112193` | SAN BORJA |
+    | `114134` | ANANSAYA -PUNA |
+    | `114137` | CRUCERO |
+    | `114139` | COPARA |
+    | `115158` | SANTA LUCIA |
+    | `116076` | SANTA RITA DE SIGUAS |
+    | `116079` | HUASACACHE |
+    | `116086` | LAS SALINAS |
+    | `210007` | PAUCARTAMBO |
+    | `212500` | AGUA AZUL BOCATOMA |
+    | `260402` | PUENTE HERRERA |
+    | `4723C424` | BOCATOMA ZAMBA |
+    | `472587E0` | IÑAPARI |
+    | `4729867C` | QORIHUAYRACHINA |
+
+??? info "Ver las 37 estaciones desactivadas"
+
+    | Código | Estación |
+    | --- | --- |
+    | `100128` | SAN RAMON |
+    | `103012` | BELLAVISTA |
+    | `106067` | QUEROCOTILLO |
+    | `106139` | POTRERILLO |
+    | `107143` | OTUZCO |
+    | `108106` | RS_TRUJILLO |
+    | `109017` | RECUAY |
+    | `111292` | PUENTE MAGDALENA II |
+    | `112233` | VILLA MARIA DEL TRIUNFO |
+    | `112268` | OXAPATA |
+    | `113261` | LARAPA |
+    | `113262` | PACHACUTEQ |
+    | `113263` | PICCHU ALTO |
+    | `116080` | TAHUACO |
+    | `210006` | SHANAO |
+    | `210503` | PUENTE EGUIGUREN |
+    | `212900` | LA CAPILLA SENAMHI |
+    | `213101` | PACARAN |
+    | `213507` | RAMADILLAS |
+    | `214400` | HUATIAPA |
+    | `250310` | SHAPI |
+    | `250311` | TULLUMAYO |
+    | `250314` | PUMAC CHUPAN |
+    | `250315` | CCARI GRANDE |
+    | `250317` | HUANCARO |
+    | `250318` | UNSAAC |
+    | `250319` | REGIONAL |
+    | `250320` | HILARIO MENDIVIL |
+    | `250321` | QUISPIQUILLA |
+    | `4722B04E` | MARCAPATA |
+    | `4722F344` | LA TRANCA |
+    | `4725B27A` | PAUCARAY |
+    | `47262016` | CORA CORA |
+    | `4727B78E` | AYAVIRI |
+    | `47283708` | HUALLPOCA |
+    | `472AE494` | SANTA ROSA CHAPIMARCA GORE APU |
+    | `472B16EA` | HUACULLO |
+
 ## v0.31.0 - 2026-10-28
 
 ### Servidor MCP

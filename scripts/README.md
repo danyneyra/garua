@@ -1,15 +1,86 @@
 # Comparación de estaciones
 
-Guardar el listado actual de SENAMHI como `src/garua/data/stations.json`
-(ignorado por Git). `estaciones.json` sigue siendo el catálogo publicado.
-Ambos deben ser listas JSON; cada registro requiere `cod`, `nom`, `cate` e
-`ico` como texto no vacío. Los códigos conservan sus ceros iniciales.
+## Actualización de disponibilidad por grupos
+
+```console
+python scripts/update_availability_batches.py --init
+python scripts/update_availability_batches.py --group 1 --limit 10
+```
+
+El plan fijo en `reports/availability-update/plan.json` contiene 975 estaciones
+comunes, excluyendo las siete altas ya consultadas. Conserva copia de sus fichas,
+huellas de entradas y 20 grupos ordenados por código (19 de 50 y uno de 25).
+La inicialización no reemplaza un plan existente.
+
+Cada ejecución consulta un solo grupo. El piloto limita las consultas a diez;
+para completar ese mismo grupo, ejecutar `--group 1` sin límite. Los resultados
+guardados se omiten al reanudar. Consultas secuenciales con pausas aleatorias de
+3 a 6 segundos, guardado atómico por estación y respuesta original en
+`group-NN.json`. No modifica `estaciones.json`.
+
+HTTP 403/429 detiene la ejecución y registra `Retry-After`; respetar ese plazo
+antes de reanudar. Los pendientes solo se reintentan con `--retry-pending`,
+añadiendo 30 segundos a la pausa y conservando los intentos anteriores.
+No hay reintentos automáticos inmediatos. El nuevo portal es la referencia de
+disponibilidad: tanto las ampliaciones como los rangos más cortos (`shortened`)
+proponen su primer mes anunciado como `data_since`. Listas vacías y bajas
+explícitas requieren revisión. La consulta prepara propuestas sin aplicar cambios.
+Periodos con años anteriores a 1900 se marcan `dates_review` y conservan la
+fecha previa. La respuesta completa se guarda; no se descartan esos periodos
+para elegir otra fecha sin revisión. Este control no limita el scraping.
+
+## Clasificación de ausentes del nuevo portal
+
+```console
+python scripts/classify_absent_stations.py --resume --delay 3
+```
+
+Para reclasificar las respuestas guardadas sin acceder a la red:
+
+```console
+python scripts/classify_absent_stations.py --resume --reprocess
+```
+
+Genera `reports/absent-api-classification.json` sin modificar el catálogo.
+Consulta secuencialmente solo los códigos ausentes de `s.json`, con una pausa
+mínima de 3 segundos, timeout y guardado después de cada estación. Se detiene
+ante HTTP 403/429; no reintenta inmediatamente. `--resume` reutiliza resultados
+si las huellas de las fuentes coinciden.
+
+Los estados preparados son `historical` (periodos anunciados), `deactivated`
+(mensaje explícito de desactivación, incluido HTTP 422) y `absent` (lista vacía,
+sin baja confirmada). Errores quedan `pending` en el informe y no producen
+candidata. Se conservan `data_since`, identidad y evidencia anterior; cada
+respuesta y fecha queda registrada. Estos estados permiten una posterior
+exclusión en búsquedas; por sí solos no cambian los filtros de CLI/MCP.
+
+La comparación usa la nueva lista de SENAMHI en `src/garua/data/s.json`.
+`estaciones.json` sigue siendo el catálogo publicado y conserva su estructura.
+Ambos archivos deben ser listas JSON. El nuevo formato se adapta solo en memoria:
+`stationId` → `cod`, `legacyStationId` → `cod_old`, `name` → `nom`,
+`categoryAbbreviation` → `cate`, `typeId` → `ico`, `latitude` → `lat` y
+`longitude` → `lon`. Las coordenadas se convierten a números y se validan.
+No se infiere `estado` desde `conditionId`, ni se modifica `data_since`.
+`M1` y `M2` se normalizan a `M`; la categoría sigue siendo
+`categoryAbbreviation`. `cod_ui` toma `stationId`. `receptionTypeId` se traduce
+como 1 → `REAL`, 2 → `DIFERIDO`, 3 → `AUTOMATICA`.
+Los códigos conservan sus ceros iniciales; la identidad es `stationId`, no
+`legacyStationId`. El informe muestra registros adaptados, no el JSON original.
 
 Desde la raíz del repositorio:
 
 ```console
 python scripts/compare_stations.py --output reports/station-comparison.json
 ```
+
+Para comparar con el listado anterior:
+
+```console
+python scripts/compare_stations.py --current src/garua/data/stations.json --current-format catalog
+```
+
+Los demás scripts de auditoría y preparación conservan sus entradas anteriores;
+esta adaptación no los migra ni aplica cambios al catálogo.
 
 Sin `--output`, el informe se muestra solamente en consola. Se pueden elegir
 otras fuentes mediante `--published RUTA` y `--current RUTA`. Las rutas
@@ -37,6 +108,36 @@ python -m unittest discover -s scripts -p test_compare_stations.py
 ```
 
 ## Auditoría de estaciones ausentes
+
+### Preparación local de altas del nuevo portal
+
+```console
+python scripts/prepare_api_additions.py --output reports/api-additions-candidate.json
+```
+
+Para completar las altas con periodos anunciados por el nuevo portal:
+
+```console
+python scripts/prepare_api_additions.py --fetch-periods
+```
+
+Usa GET `/api/station/stations/{stationId}/periods`, con timeout, hasta dos
+reintentos y pausa entre estaciones. Valida `status=true` e IDs `YYYYMM`,
+deduplica y ordena los meses; el mínimo determina `data_since`. Conserva
+respuesta, URL, fecha, meses y errores en `revision[].consulta_periodos`.
+Respuestas vacías se distinguen de fallos; ambos quedan para revisión.
+La API se usa únicamente en este mantenimiento, sin dependencia de ejecución
+en CLI/MCP ni modificación del catálogo publicado.
+
+Este paso reemplaza la extracción de fichas para preparar las altas de `s.json`:
+no hace llamadas de red ni abre el navegador. Concatena `departmentId`,
+`provinceId` y `districtId` (dos dígitos cada uno) y resuelve `dep/prov/dist`
+con `src/garua/data/ubigeos.json`. Incluye `altitude` como `alt`.
+Valida con el modelo `Station`; categorías desconocidas y ubigeos sin
+coincidencia quedan pendientes en el reporte. Conserva `typeId_original` solo
+en la revisión interna. Las candidatas tienen `data_since=null` hasta consultar
+periodos y no se incorporan al catálogo publicado. El informe incluye huellas
+de las tres entradas. No es una entrada para el preparador antiguo de fichas.
 
 ```console
 python scripts/audit_absent_stations.py

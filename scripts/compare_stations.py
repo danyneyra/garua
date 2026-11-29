@@ -9,17 +9,20 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIELDS = ("nom", "cate", "ico", "estado", "lat", "lon")
 
 
-def load_catalog(path: Path) -> tuple[list[dict], dict[str, dict]]:
+def load_catalog(path: Path, *, api_format: bool = False) -> tuple[list[dict], dict[str, dict]]:
     """Reject ambiguous identities instead of silently overwriting duplicates."""
     data = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(data, list):
         raise ValueError(f"{path}: se esperaba una lista JSON")
+    if api_format:
+        data = [adapt_api_station(record) for record in data]
     indexed = {}
     errors = []
     for position, record in enumerate(data, start=1):
@@ -42,6 +45,42 @@ def load_catalog(path: Path) -> tuple[list[dict], dict[str, dict]]:
     if errors:
         raise ValueError(f"{path}:\n" + "\n".join(errors))
     return data, indexed
+
+
+def adapt_api_station(record: object) -> dict:
+    """Adapt the new portal snapshot in memory; never infer enriched metadata."""
+    if not isinstance(record, dict):
+        raise ValueError("Se esperaba un objeto de estación de la API")
+    adapted = {
+        target: record.get(source)
+        for target, source in {
+            "cod": "stationId", "cod_old": "legacyStationId", "nom": "name",
+            "cate": "categoryAbbreviation", "ico": "typeId",
+        }.items()
+    }
+    if adapted["ico"] in ("M1", "M2"):
+        adapted["ico"] = "M"
+    adapted["cod_ui"] = record.get("stationId")
+    statuses = {1: "REAL", 2: "DIFERIDO", 3: "AUTOMATICA"}
+    if "receptionTypeId" in record:
+        reception = record["receptionTypeId"]
+        if type(reception) is not int or reception not in statuses:
+            raise ValueError(f"{adapted['cod']}: receptionTypeId desconocido")
+        adapted["estado"] = statuses[reception]
+    if "altitude" in record:
+        adapted["alt"] = record["altitude"]
+    for target, source in (("lat", "latitude"), ("lon", "longitude")):
+        value = record.get(source)
+        if value is not None:
+            try:
+                number = float(value)
+            except (TypeError, ValueError):
+                raise ValueError(f"{adapted['cod']}: {source} inválida") from None
+            limit = 90 if target == "lat" else 180
+            if isinstance(value, bool) or not math.isfinite(number) or abs(number) > limit:
+                raise ValueError(f"{adapted['cod']}: {source} fuera de rango")
+            adapted[target] = number
+    return adapted
 
 
 def normalized(value: object) -> object:
@@ -85,7 +124,9 @@ def compare(published: dict[str, dict], current: dict[str, dict]) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--published", type=Path, default=ROOT / "src/garua/data/estaciones.json")
-    parser.add_argument("--current", type=Path, default=ROOT / "src/garua/data/stations.json")
+    parser.add_argument("--current", type=Path, default=ROOT / "src/garua/data/s.json")
+    parser.add_argument("--current-format", choices=("api", "catalog"), default="api",
+                        help="api: nuevo portal; catalog: formato anterior cod/nom/cate/ico")
     parser.add_argument("--output", type=Path, help="Guardar informe JSON; nunca una fuente")
     args = parser.parse_args()
     try:
@@ -99,9 +140,10 @@ def main() -> int:
             ):
                 raise ValueError("El informe no puede sobrescribir una fuente")
         _, published = load_catalog(args.published)
-        _, current = load_catalog(args.current)
+        _, current = load_catalog(args.current, api_format=args.current_format == "api")
         report = compare(published, current)
         report["fuentes"] = {"publicada": str(sources[0]), "actual": str(sources[1])}
+        report["formato_actual"] = args.current_format
         for key, value in report["resumen"].items():
             print(f"{key}: {value}")
         for key, title in (("agregadas", "Agregadas"), ("ausentes", "Ausentes del listado actual")):
